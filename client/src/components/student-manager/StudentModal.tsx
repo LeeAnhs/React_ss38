@@ -8,7 +8,7 @@ const StudentModal = ({
   onClose,
   onSubmit,
   onFieldChange,
-  nameInputRef,
+  titleInputRef,
 }: StudentModalProps) => {
   if (!open) {
     return null
@@ -18,42 +18,57 @@ const StudentModal = ({
     <div className="student-modal" role="dialog" aria-modal="true">
       <form className="student-modal__content" onSubmit={onSubmit}>
         <header className="student-modal__header">
-          <h2>{mode === 'add' ? 'Add Student' : 'Edit Student'}</h2>
+          <h2>{mode === 'add' ? 'Add Book' : 'Edit Book'}</h2>
         </header>
 
-        <div className={`student-modal__field ${formErrors.name ? 'has-error' : ''}`}>
-          <label htmlFor="student-name">Name</label>
+        <div className={`student-modal__field ${formErrors.title ? 'has-error' : ''}`}>
+          <label htmlFor="book-title">Title *</label>
           <input
-            id="student-name"
-            ref={nameInputRef}
+            id="book-title"
+            ref={titleInputRef}
             type="text"
-            value={formState.name}
-            onChange={(event) => onFieldChange('name', event.target.value)}
+            value={formState.title}
+            onChange={(event) => onFieldChange('title', event.target.value)}
+            required
           />
-          {formErrors.name && <span className="student-modal__error">{formErrors.name}</span>}
+          {formErrors.title && <span className="student-modal__error">{formErrors.title}</span>}
         </div>
 
-        <div className={`student-modal__field ${formErrors.age ? 'has-error' : ''}`}>
-          <label htmlFor="student-age">Age</label>
+        <div className={`student-modal__field ${formErrors.author ? 'has-error' : ''}`}>
+          <label htmlFor="book-author">Author *</label>
           <input
-            id="student-age"
+            id="book-author"
+            type="text"
+            value={formState.author}
+            onChange={(event) => onFieldChange('author', event.target.value)}
+            required
+          />
+          {formErrors.author && <span className="student-modal__error">{formErrors.author}</span>}
+        </div>
+
+        <div className={`student-modal__field ${formErrors.year ? 'has-error' : ''}`}>
+          <label htmlFor="book-year">Year *</label>
+          <input
+            id="book-year"
             type="number"
-            min="1"
-            value={formState.age}
-            onChange={(event) => onFieldChange('age', event.target.value)}
+            value={formState.year}
+            onChange={(event) => onFieldChange('year', event.target.value)}
+            min={1}
+            required
           />
-          {formErrors.age && <span className="student-modal__error">{formErrors.age}</span>}
+          {formErrors.year && <span className="student-modal__error">{formErrors.year}</span>}
         </div>
 
-        <div className={`student-modal__field ${formErrors.grade ? 'has-error' : ''}`}>
-          <label htmlFor="student-grade">Grade</label>
+        <div className={`student-modal__field ${formErrors.category ? 'has-error' : ''}`}>
+          <label htmlFor="book-category">Category *</label>
           <input
-            id="student-grade"
+            id="book-category"
             type="text"
-            value={formState.grade}
-            onChange={(event) => onFieldChange('grade', event.target.value)}
+            value={formState.category}
+            onChange={(event) => onFieldChange('category', event.target.value)}
+            required
           />
-          {formErrors.grade && <span className="student-modal__error">{formErrors.grade}</span>}
+          {formErrors.category && <span className="student-modal__error">{formErrors.category}</span>}
         </div>
 
         <footer className="student-modal__actions">

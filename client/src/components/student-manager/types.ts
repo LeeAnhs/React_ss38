@@ -1,32 +1,34 @@
 import type { FormEvent, RefObject } from 'react'
-import type { Student } from '../../interface/student'
+import type { Book } from '../../interface/book'
 
-export type SortOption = 'name-asc' | 'name-desc' | 'age-asc' | 'age-desc' | 'grade-asc'
+export type SortOption = 'title-asc' | 'title-desc' | 'author-asc' | 'author-desc' | 'year-desc' | 'year-asc'
 
 export type ModalMode = 'add' | 'edit'
 
 export type FormState = {
-	name: string
-	age: string
-	grade: string
+	title: string
+	author: string
+	year: string
+	category: string
 }
 
 export type FormErrors = {
-	name: string
-	age: string
-	grade: string
+	title: string
+	author: string
+	year: string
+	category: string
 }
 
 export type StudentManagerState = {
-	students: Student[]
+	students: Book[]
 	loading: boolean
 	error: string | null
 	searchTerm: string
-	gradeFilter: string
+	categoryFilter: string
 	sortOption: SortOption
 	isModalOpen: boolean
 	modalMode: ModalMode
-	activeStudentId: number | null
+	activeBookId: number | null
 	formState: FormState
 	formErrors: FormErrors
 }
@@ -39,29 +41,29 @@ export type StudentModalProps = {
 	onClose: () => void
 	onSubmit: (event: FormEvent<HTMLFormElement>) => void
 	onFieldChange: (field: keyof FormState, value: string) => void
-	nameInputRef: RefObject<HTMLInputElement | null>
+	titleInputRef: RefObject<HTMLInputElement | null>
 }
 
 export type StudentToolbarProps = {
 	searchTerm: string
-	gradeFilter: string
+	categoryFilter: string
 	sortOption: SortOption
-	grades: string[]
+	categories: string[]
 	onSearchChange: (value: string) => void
-	onGradeChange: (value: string) => void
+	onCategoryChange: (value: string) => void
 	onSortChange: (value: SortOption) => void
 	onClear: () => void
 }
 
 export type StudentListProps = {
-	students: Student[]
+	students: Book[]
 	loading: boolean
-	onEdit: (student: Student) => void
-	onDelete: (student: Student) => void
+	onEdit: (student: Book) => void
+	onDelete: (student: Book) => void
 }
 
 export type StudentCardProps = {
-	student: Student
-	onEdit: (student: Student) => void
-	onDelete: (student: Student) => void
+	student: Book
+	onEdit: (student: Book) => void
+	onDelete: (student: Book) => void
 }

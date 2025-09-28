@@ -1,11 +1,11 @@
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { Student } from '../../interface/student'
+import type { Book } from '../../interface/book'
 import {
-  createStudent,
-  deleteStudent,
-  fetchStudents,
-  updateStudent,
-  type StudentPayload,
+  createBook,
+  deleteBook,
+  fetchBooks,
+  updateBook,
+  type BookPayload,
 } from '../../apis/studentApi'
 import LoadingOverlay from './LoadingOverlay'
 import ErrorBanner from './ErrorBanner'
@@ -17,33 +17,35 @@ import type { FormErrors, FormState, ModalMode, SortOption } from './types'
 import '../../style/studentManager.css'
 
 const initialFormState: FormState = {
-  name: '',
-  age: '',
-  grade: '',
+  title: '',
+  author: '',
+  year: '',
+  category: '',
 }
 
 const emptyFormErrors: FormErrors = {
-  name: '',
-  age: '',
-  grade: '',
+  title: '',
+  author: '',
+  year: '',
+  category: '',
 }
 
 const StudentManager = () => {
-  const [students, setStudents] = useState<Student[]>([])
+  const [books, setBooks] = useState<Book[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [searchTerm, setSearchTerm] = useState('')
-  const [gradeFilter, setGradeFilter] = useState('all')
-  const [sortOption, setSortOption] = useState<SortOption>('name-asc')
+  const [categoryFilter, setCategoryFilter] = useState('all')
+  const [sortOption, setSortOption] = useState<SortOption>('title-asc')
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [modalMode, setModalMode] = useState<ModalMode>('add')
-  const [activeStudentId, setActiveStudentId] = useState<number | null>(null)
+  const [activeBookId, setActiveBookId] = useState<number | null>(null)
   const [formState, setFormState] = useState<FormState>(initialFormState)
   const [formErrors, setFormErrors] = useState<FormErrors>(emptyFormErrors)
 
-  const nameInputRef = useRef<HTMLInputElement | null>(null)
+  const titleInputRef = useRef<HTMLInputElement | null>(null)
 
-  const loadStudents = useCallback(async (withSpinner = true) => {
+  const loadBooks = useCallback(async (withSpinner = true) => {
     if (withSpinner) {
       setLoading(true)
     }
@@ -51,11 +53,11 @@ const StudentManager = () => {
     setError(null)
 
     try {
-      const data = await fetchStudents()
-      setStudents(data)
+      const data = await fetchBooks()
+      setBooks(data)
     } catch (err) {
       console.error(err)
-      setError('Không thể tải danh sách sinh viên. Vui lòng thử lại.')
+      setError('Không thể tải danh sách sách. Vui lòng thử lại.')
     } finally {
       if (withSpinner) {
         setLoading(false)
@@ -64,53 +66,55 @@ const StudentManager = () => {
   }, [])
 
   useEffect(() => {
-    loadStudents()
-  }, [loadStudents])
+    loadBooks()
+  }, [loadBooks])
 
   useEffect(() => {
     if (isModalOpen) {
-      requestAnimationFrame(() => nameInputRef.current?.focus())
+      requestAnimationFrame(() => titleInputRef.current?.focus())
     }
   }, [isModalOpen])
 
-  const grades = useMemo(() => {
-    const unique = Array.from(new Set(students.map((student) => student.grade)))
+  const categories = useMemo(() => {
+    const unique = Array.from(new Set(books.map((book) => book.category).filter(Boolean)))
     unique.sort((a, b) => a.localeCompare(b, 'vi', { sensitivity: 'base' }))
     return unique
-  }, [students])
+  }, [books])
 
-  const visibleStudents = useMemo(() => {
-    let filtered = [...students]
+  const visibleBooks = useMemo(() => {
+    let filtered = [...books]
 
     if (searchTerm.trim()) {
-      filtered = filtered.filter((student) =>
-        student.name.toLowerCase().includes(searchTerm.trim().toLowerCase()),
+      filtered = filtered.filter((book) =>
+        book.title.toLowerCase().includes(searchTerm.trim().toLowerCase()),
       )
     }
 
-    if (gradeFilter !== 'all') {
-      filtered = filtered.filter((student) => student.grade === gradeFilter)
+    if (categoryFilter !== 'all') {
+      filtered = filtered.filter((book) => book.category === categoryFilter)
     }
 
     filtered.sort((a, b) => {
       switch (sortOption) {
-        case 'name-asc':
-          return a.name.localeCompare(b.name, 'vi', { sensitivity: 'base' })
-        case 'name-desc':
-          return b.name.localeCompare(a.name, 'vi', { sensitivity: 'base' })
-        case 'age-asc':
-          return a.age - b.age
-        case 'age-desc':
-          return b.age - a.age
-        case 'grade-asc':
-          return a.grade.localeCompare(b.grade, 'vi', { sensitivity: 'base' })
+        case 'title-asc':
+          return a.title.localeCompare(b.title, 'vi', { sensitivity: 'base' })
+        case 'title-desc':
+          return b.title.localeCompare(a.title, 'vi', { sensitivity: 'base' })
+        case 'author-asc':
+          return a.author.localeCompare(b.author, 'vi', { sensitivity: 'base' })
+        case 'author-desc':
+          return b.author.localeCompare(a.author, 'vi', { sensitivity: 'base' })
+        case 'year-asc':
+          return a.year - b.year
+        case 'year-desc':
+          return b.year - a.year
         default:
           return 0
       }
     })
 
     return filtered
-  }, [students, searchTerm, gradeFilter, sortOption])
+  }, [books, searchTerm, categoryFilter, sortOption])
 
   const resetForm = () => {
     setFormState(initialFormState)
@@ -119,21 +123,26 @@ const StudentManager = () => {
 
   const handleClearFilters = () => {
     setSearchTerm('')
-    setGradeFilter('all')
-    setSortOption('name-asc')
+    setCategoryFilter('all')
+    setSortOption('title-asc')
   }
 
   const handleOpenAddModal = () => {
     setModalMode('add')
-    setActiveStudentId(null)
+    setActiveBookId(null)
     resetForm()
     setIsModalOpen(true)
   }
 
-  const handleOpenEditModal = (student: Student) => {
+  const handleOpenEditModal = (book: Book) => {
     setModalMode('edit')
-    setActiveStudentId(student.id)
-    setFormState({ name: student.name, age: String(student.age), grade: student.grade })
+    setActiveBookId(book.id)
+    setFormState({
+      title: book.title,
+      author: book.author,
+      year: book.year ? String(book.year) : '',
+      category: book.category,
+    })
     setFormErrors(emptyFormErrors)
     setIsModalOpen(true)
   }
@@ -148,43 +157,51 @@ const StudentManager = () => {
   }
 
   const validateForm = () => {
-    const trimmedName = formState.name.trim()
-    const trimmedGrade = formState.grade.trim()
-    const ageValue = Number(formState.age)
+    const trimmedTitle = formState.title.trim()
+    const trimmedAuthor = formState.author.trim()
+    const trimmedCategory = formState.category.trim()
+    const yearValue = Number(formState.year)
     const nextErrors: FormErrors = { ...emptyFormErrors }
 
-    if (!trimmedName) {
-      nextErrors.name = 'Name không được bỏ trống'
+    if (!trimmedTitle) {
+      nextErrors.title = 'Title không được bỏ trống'
     } else {
-      const normalizedName = trimmedName.toLowerCase()
-      const duplicate = students.find(
-        (student) =>
-          student.name.trim().toLowerCase() === normalizedName && student.id !== activeStudentId,
+      const normalizedTitle = trimmedTitle.toLowerCase()
+      const duplicate = books.find(
+        (book) =>
+          book.title.trim().toLowerCase() === normalizedTitle && book.id !== activeBookId,
       )
       if (duplicate) {
-        nextErrors.name = 'Tên sinh viên không được phép trùng'
+        nextErrors.title = 'Tiêu đề sách không được phép trùng'
       }
     }
 
-    if (!formState.age.trim()) {
-      nextErrors.age = 'Age không được bỏ trống'
-    } else if (!Number.isFinite(ageValue) || ageValue <= 0) {
-      nextErrors.age = 'Tuổi sinh viên phải lớn hơn 0'
+    if (!trimmedAuthor) {
+      nextErrors.author = 'Author không được bỏ trống'
     }
 
-    if (!trimmedGrade) {
-      nextErrors.grade = 'Grade không được bỏ trống'
+    if (!formState.year.trim()) {
+      nextErrors.year = 'Year không được bỏ trống'
+    } else if (!Number.isFinite(yearValue) || !Number.isInteger(yearValue)) {
+      nextErrors.year = 'Year phải là số nguyên hợp lệ'
+    } else if (yearValue <= 0) {
+      nextErrors.year = 'Year phải lớn hơn 0'
+    }
+
+    if (!trimmedCategory) {
+      nextErrors.category = 'Category không được bỏ trống'
     }
 
     setFormErrors(nextErrors)
 
-    return !nextErrors.name && !nextErrors.age && !nextErrors.grade
+    return !nextErrors.title && !nextErrors.author && !nextErrors.year && !nextErrors.category
   }
 
-  const buildPayload = (): StudentPayload => ({
-    name: formState.name.trim(),
-    age: Number(formState.age),
-    grade: formState.grade.trim(),
+  const buildPayload = (): BookPayload => ({
+    title: formState.title.trim(),
+    author: formState.author.trim(),
+    year: Number(formState.year),
+    category: formState.category.trim(),
   })
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
@@ -200,12 +217,12 @@ const StudentManager = () => {
 
     try {
       if (modalMode === 'add') {
-        await createStudent(payload)
-      } else if (activeStudentId !== null) {
-        await updateStudent(activeStudentId, payload)
+        await createBook(payload)
+      } else if (activeBookId !== null) {
+        await updateBook(activeBookId, payload)
       }
 
-      await loadStudents(false)
+      await loadBooks(false)
       setIsModalOpen(false)
       resetForm()
     } catch (err) {
@@ -216,8 +233,8 @@ const StudentManager = () => {
     }
   }
 
-  const handleDelete = async (student: Student) => {
-    const confirmed = window.confirm('Xác nhận xoá học sinh?')
+  const handleDelete = async (book: Book) => {
+    const confirmed = window.confirm('Xác nhận xoá sách?')
     if (!confirmed) {
       return
     }
@@ -226,11 +243,11 @@ const StudentManager = () => {
     setError(null)
 
     try {
-      await deleteStudent(student.id)
-      await loadStudents(false)
+      await deleteBook(book.id)
+      await loadBooks(false)
     } catch (err) {
       console.error(err)
-      setError('Không thể xoá sinh viên. Vui lòng thử lại.')
+      setError('Không thể xoá sách. Vui lòng thử lại.')
     } finally {
       setLoading(false)
     }
@@ -240,23 +257,23 @@ const StudentManager = () => {
     <div className="student-manager">
       {loading && <LoadingOverlay />}
 
-      <StudentManagerHeader onAddStudent={handleOpenAddModal} />
+  <StudentManagerHeader onAddBook={handleOpenAddModal} />
 
       {error && <ErrorBanner message={error} />}
 
       <StudentToolbar
         searchTerm={searchTerm}
-        gradeFilter={gradeFilter}
+        categoryFilter={categoryFilter}
         sortOption={sortOption}
-        grades={grades}
+        categories={categories}
         onSearchChange={(value) => setSearchTerm(value)}
-        onGradeChange={(value) => setGradeFilter(value)}
+        onCategoryChange={(value) => setCategoryFilter(value)}
         onSortChange={(value) => setSortOption(value)}
         onClear={handleClearFilters}
       />
 
       <StudentList
-        students={visibleStudents}
+        students={visibleBooks}
         loading={loading}
         onEdit={handleOpenEditModal}
         onDelete={handleDelete}
@@ -270,7 +287,7 @@ const StudentManager = () => {
         onClose={handleCloseModal}
         onSubmit={handleSubmit}
         onFieldChange={handleFieldChange}
-        nameInputRef={nameInputRef}
+        titleInputRef={titleInputRef}
       />
     </div>
   )

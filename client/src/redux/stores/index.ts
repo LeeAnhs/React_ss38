@@ -1,1 +1,1 @@
-export type { Student } from '../../interface/student'
+export type { Book } from '../../interface/book'

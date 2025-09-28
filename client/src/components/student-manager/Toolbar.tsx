@@ -3,11 +3,11 @@ import { SORT_OPTIONS } from './constants'
 
 const StudentToolbar = ({
   searchTerm,
-  gradeFilter,
+  categoryFilter,
   sortOption,
-  grades,
+  categories,
   onSearchChange,
-  onGradeChange,
+  onCategoryChange,
   onSortChange,
   onClear,
 }: StudentToolbarProps) => (
@@ -15,19 +15,19 @@ const StudentToolbar = ({
     <div className="toolbar__search">
       <input
         type="text"
-        placeholder="Tìm theo tên"
+        placeholder="Tìm theo tiêu đề"
         value={searchTerm}
         onChange={(event) => onSearchChange(event.target.value)}
       />
     </div>
     <div className="toolbar__select">
       <label>
-        <span>Grade</span>
-        <select value={gradeFilter} onChange={(event) => onGradeChange(event.target.value)}>
+        <span>Category</span>
+        <select value={categoryFilter} onChange={(event) => onCategoryChange(event.target.value)}>
           <option value="all">Tất cả</option>
-          {grades.map((grade) => (
-            <option key={grade} value={grade}>
-              {grade}
+          {categories.map((category) => (
+            <option key={category} value={category}>
+              {category}
             </option>
           ))}
         </select>

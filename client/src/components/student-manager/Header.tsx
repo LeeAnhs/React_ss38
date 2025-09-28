@@ -1,17 +1,17 @@
 type HeaderProps = {
-  onAddStudent: () => void
+  onAddBook: () => void
 }
 
-const StudentManagerHeader = ({ onAddStudent }: HeaderProps) => (
+const StudentManagerHeader = ({ onAddBook }: HeaderProps) => (
   <header className="student-manager__header">
     <div className="student-manager__heading">
       <span className="student-manager__icon" aria-hidden="true">
-        🎓
+        📚
       </span>
-      <h1>Student Manager</h1>
+      <h1>BOOK LIBRARY MANAGER</h1>
     </div>
-    <button className="student-manager__add-button" type="button" onClick={onAddStudent}>
-      ADD STUDENT
+    <button className="student-manager__add-button" type="button" onClick={onAddBook}>
+      ADD BOOK
     </button>
   </header>
 )

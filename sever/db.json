@@ -1,10 +1,25 @@
 {
-  "students": [
+  "books": [
     {
-      "name": "Trần Thị",
-      "age": 17,
-      "grade": "11B1",
-      "id": 3
+      "id": 1,
+      "title": "The Pragmatic Programmer",
+      "author": "Andrew Hunt",
+      "year": 1999,
+      "category": "Software"
+    },
+    {
+      "id": 2,
+      "title": "Clean Code",
+      "author": "Robert C. Martin",
+      "year": 2008,
+      "category": "Software"
+    },
+    {
+      "id": 3,
+      "title": "Atomic Habits",
+      "author": "James Clear",
+      "year": 2018,
+      "category": "Self-help"
     }
   ]
 }
